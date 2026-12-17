@@ -1,0 +1,167 @@
+
+#include "D3D12SwapChain.h"
+
+#pragma comment(lib, "dxgi.lib")
+
+bool D3D12SwapChain::Initialize(ID3D12Device* device,
+                                ID3D12CommandQueue* commandQueue,
+                                HWND windowHandle, UINT width, UINT height) {
+  // Check input parameters.
+
+  if (device == nullptr || commandQueue == nullptr || windowHandle == nullptr ||
+      width == 0 || height == 0) {
+    return false;
+  }
+
+  HRESULT hr = S_OK;
+
+  // 1. Create DXGI Factory.
+
+  Microsoft::WRL::ComPtr<IDXGIFactory4> factory;
+
+  hr = CreateDXGIFactory2(0, IID_PPV_ARGS(factory.GetAddressOf()));
+
+  if (FAILED(hr)) {
+    return false;
+  }
+
+  // 2. Describe Swap Chain.
+
+  DXGI_SWAP_CHAIN_DESC1 swapChainDesc = {};
+
+  swapChainDesc.Width = width;
+  swapChainDesc.Height = height;
+
+  swapChainDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
+
+  swapChainDesc.Stereo = FALSE;
+
+  swapChainDesc.SampleDesc.Count = 1;
+  swapChainDesc.SampleDesc.Quality = 0;
+
+  swapChainDesc.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;
+
+  swapChainDesc.BufferCount = m_bufferCount;
+
+  swapChainDesc.Scaling = DXGI_SCALING_STRETCH;
+
+  swapChainDesc.SwapEffect = DXGI_SWAP_EFFECT_FLIP_DISCARD;
+
+  swapChainDesc.AlphaMode = DXGI_ALPHA_MODE_UNSPECIFIED;
+
+  swapChainDesc.Flags = 0;
+
+  // 3. Create Swap Chain.
+
+  Microsoft::WRL::ComPtr<IDXGISwapChain1> swapChain;
+
+  hr = factory->CreateSwapChainForHwnd(commandQueue, windowHandle,
+                                       &swapChainDesc, nullptr, nullptr,
+                                       swapChain.GetAddressOf());
+
+  if (FAILED(hr)) {
+    return false;
+  }
+
+  // 4. Get IDXGISwapChain3 interface.
+
+  hr = swapChain->QueryInterface(IID_PPV_ARGS(m_swapChain.GetAddressOf()));
+
+  if (FAILED(hr)) {
+    return false;
+  }
+
+  // 5. Create RTV Descriptor Heap.
+
+  D3D12_DESCRIPTOR_HEAP_DESC rtvHeapDesc = {};
+
+  rtvHeapDesc.NumDescriptors = m_bufferCount;
+  rtvHeapDesc.Type = D3D12_DESCRIPTOR_HEAP_TYPE_RTV;
+  rtvHeapDesc.Flags = D3D12_DESCRIPTOR_HEAP_FLAG_NONE;
+  rtvHeapDesc.NodeMask = 0;
+
+  hr = device->CreateDescriptorHeap(&rtvHeapDesc,
+                                    IID_PPV_ARGS(m_rtvHeap.GetAddressOf()));
+
+  if (FAILED(hr)) {
+    return false;
+  }
+
+  // 6. Get RTV Descriptor Size.
+
+  m_rtvDescriptorSize =
+      device->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_RTV);
+
+  // 7. Get Back Buffers and Create RTVs.
+
+  D3D12_CPU_DESCRIPTOR_HANDLE rtvHandle =
+      m_rtvHeap->GetCPUDescriptorHandleForHeapStart();
+
+  for (UINT i = 0; i < m_bufferCount; ++i) {
+    hr = m_swapChain->GetBuffer(i,
+                                IID_PPV_ARGS(m_backBuffers[i].GetAddressOf()));
+
+    if (FAILED(hr)) {
+      return false;
+    }
+
+    device->CreateRenderTargetView(m_backBuffers[i].Get(), nullptr, rtvHandle);
+
+    rtvHandle.ptr += m_rtvDescriptorSize;
+  }
+
+  // 8. Disable Alt+Enter fullscreen switching.
+
+  hr = factory->MakeWindowAssociation(windowHandle, DXGI_MWA_NO_ALT_ENTER);
+
+  if (FAILED(hr)) {
+    return false;
+  }
+
+  return true;
+}
+
+void D3D12SwapChain::Present() {
+  if (m_swapChain) {
+    m_swapChain->Present(1, 0);
+  }
+}
+
+UINT D3D12SwapChain::GetCurrentBackBufferIndex() const {
+  if (m_swapChain) {
+    return m_swapChain->GetCurrentBackBufferIndex();
+  }
+
+  return 0;
+}
+
+IDXGISwapChain3* D3D12SwapChain::GetSwapChain() const {
+  return m_swapChain.Get();
+}
+
+ID3D12Resource* D3D12SwapChain::GetCurrentBackBuffer() const {
+  if (!m_swapChain) {
+    return nullptr;
+  }
+
+  const UINT index = GetCurrentBackBufferIndex();
+
+  return m_backBuffers[index].Get();
+}
+
+D3D12_CPU_DESCRIPTOR_HANDLE
+D3D12SwapChain::GetCurrentRTV() const {
+  D3D12_CPU_DESCRIPTOR_HANDLE handle = {};
+
+  if (!m_rtvHeap || !m_swapChain) {
+    return handle;
+  }
+
+  handle = m_rtvHeap->GetCPUDescriptorHandleForHeapStart();
+
+  const UINT index = GetCurrentBackBufferIndex();
+
+  handle.ptr += static_cast<SIZE_T>(index) * m_rtvDescriptorSize;
+
+  return handle;
+}
