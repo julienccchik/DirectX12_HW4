@@ -8,6 +8,9 @@
 
 #include <array>
 
+// Front Buffer — изображение, которое сейчас отображается на экране
+// Back Buffer — изображение, которое видеокарта подготавливает для следующего
+// отображения
 class D3D12SwapChain {
  public:
   D3D12SwapChain() = default;
@@ -16,14 +19,18 @@ class D3D12SwapChain {
   bool Initialize(ID3D12Device* device, ID3D12CommandQueue* commandQueue,
                   HWND windowHandle, UINT width, UINT height);
 
+  // сообщает, что подготовленный Back Buffer можно передать на отображение
   void Present();
 
+  // индекс текущего Back Buffer
   UINT GetCurrentBackBufferIndex() const;
 
   IDXGISwapChain3* GetSwapChain() const;
 
   ID3D12Resource* GetCurrentBackBuffer() const;
 
+  // RTV — дескриптор, который сообщает DirectX, что этот ресурс используется
+  // как цель вывода цвета
   D3D12_CPU_DESCRIPTOR_HANDLE GetCurrentRTV() const;
 
  private:

@@ -3,20 +3,24 @@
 
 #pragma comment(lib, "dxgi.lib")
 
+// создание цепочки обмена и представлений для задних буферов
 bool D3D12SwapChain::Initialize(ID3D12Device* device,
                                 ID3D12CommandQueue* commandQueue,
                                 HWND windowHandle, UINT width, UINT height) {
-  // Check input parameters.
-
+  // проверяем входные параметры
   if (device == nullptr || commandQueue == nullptr || windowHandle == nullptr ||
       width == 0 || height == 0) {
     return false;
   }
 
+  // HRESULT — специальный тип данных Windows, который используется для передачи
+  // информации о результате выполнения функций
   HRESULT hr = S_OK;
 
-  // 1. Create DXGI Factory.
-
+  // создаём фабрику dxgi для работы с цепочкой обмена
+  // фабрика DXGI — это специальный объект DirectX, который помогает создавать и
+  // находить графические устройства и объекты, необходимые для вывода
+  // изображения на экран
   Microsoft::WRL::ComPtr<IDXGIFactory4> factory;
 
   hr = CreateDXGIFactory2(0, IID_PPV_ARGS(factory.GetAddressOf()));
@@ -25,8 +29,7 @@ bool D3D12SwapChain::Initialize(ID3D12Device* device,
     return false;
   }
 
-  // 2. Describe Swap Chain.
-
+  // описываем параметры цепочки обмена
   DXGI_SWAP_CHAIN_DESC1 swapChainDesc = {};
 
   swapChainDesc.Width = width;
@@ -51,8 +54,7 @@ bool D3D12SwapChain::Initialize(ID3D12Device* device,
 
   swapChainDesc.Flags = 0;
 
-  // 3. Create Swap Chain.
-
+  // создаём саму цепочку обмена для окна
   Microsoft::WRL::ComPtr<IDXGISwapChain1> swapChain;
 
   hr = factory->CreateSwapChainForHwnd(commandQueue, windowHandle,
@@ -63,16 +65,16 @@ bool D3D12SwapChain::Initialize(ID3D12Device* device,
     return false;
   }
 
-  // 4. Get IDXGISwapChain3 interface.
-
+  // получаем интерфейс для смены заднего буфера
+  // в DirectX интерфейс — это набор доступных методов, через которые мы можем
+  // обращаться к объекту
   hr = swapChain->QueryInterface(IID_PPV_ARGS(m_swapChain.GetAddressOf()));
 
   if (FAILED(hr)) {
     return false;
   }
 
-  // 5. Create RTV Descriptor Heap.
-
+  // создаём кучу дескрипторов для целей рендера
   D3D12_DESCRIPTOR_HEAP_DESC rtvHeapDesc = {};
 
   rtvHeapDesc.NumDescriptors = m_bufferCount;
@@ -87,13 +89,11 @@ bool D3D12SwapChain::Initialize(ID3D12Device* device,
     return false;
   }
 
-  // 6. Get RTV Descriptor Size.
-
+  // узнаём размер одного дескриптора в куче
   m_rtvDescriptorSize =
       device->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_RTV);
 
-  // 7. Get Back Buffers and Create RTVs.
-
+  // получаем задние буферы и создаём для каждого представление цели рендера
   D3D12_CPU_DESCRIPTOR_HANDLE rtvHandle =
       m_rtvHeap->GetCPUDescriptorHandleForHeapStart();
 
@@ -110,8 +110,8 @@ bool D3D12SwapChain::Initialize(ID3D12Device* device,
     rtvHandle.ptr += m_rtvDescriptorSize;
   }
 
-  // 8. Disable Alt+Enter fullscreen switching.
-
+  // отключаем переключение в полноэкранный режим по alt+enter, чтобы не
+  // возникли ошибки
   hr = factory->MakeWindowAssociation(windowHandle, DXGI_MWA_NO_ALT_ENTER);
 
   if (FAILED(hr)) {
@@ -121,12 +121,14 @@ bool D3D12SwapChain::Initialize(ID3D12Device* device,
   return true;
 }
 
+// показ готового кадра с вертикальной синхронизацией
 void D3D12SwapChain::Present() {
   if (m_swapChain) {
     m_swapChain->Present(1, 0);
   }
 }
 
+// индекс текущего заднего буфера
 UINT D3D12SwapChain::GetCurrentBackBufferIndex() const {
   if (m_swapChain) {
     return m_swapChain->GetCurrentBackBufferIndex();
@@ -135,10 +137,12 @@ UINT D3D12SwapChain::GetCurrentBackBufferIndex() const {
   return 0;
 }
 
+// возврат указателя на цепочку обмена
 IDXGISwapChain3* D3D12SwapChain::GetSwapChain() const {
   return m_swapChain.Get();
 }
 
+// получение текущего заднего буфера
 ID3D12Resource* D3D12SwapChain::GetCurrentBackBuffer() const {
   if (!m_swapChain) {
     return nullptr;
@@ -149,6 +153,7 @@ ID3D12Resource* D3D12SwapChain::GetCurrentBackBuffer() const {
   return m_backBuffers[index].Get();
 }
 
+// дескриптор цели рендера для текущего заднего буфера
 D3D12_CPU_DESCRIPTOR_HANDLE
 D3D12SwapChain::GetCurrentRTV() const {
   D3D12_CPU_DESCRIPTOR_HANDLE handle = {};

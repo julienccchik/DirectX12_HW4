@@ -3,8 +3,10 @@
 
 #include <Windowsx.h>
 
+// разбор сообщений windows и обновление состояния клавиш и мыши
 void InputDevice::ProcessMessage(UINT message, WPARAM wParam, LPARAM lParam) {
   switch (message) {
+    // нажатие клавиши
     case WM_KEYDOWN:
     case WM_SYSKEYDOWN:
       if (wParam < m_keys.size()) {
@@ -12,6 +14,7 @@ void InputDevice::ProcessMessage(UINT message, WPARAM wParam, LPARAM lParam) {
       }
       break;
 
+    // отпускание клавиши
     case WM_KEYUP:
     case WM_SYSKEYUP:
       if (wParam < m_keys.size()) {
@@ -19,11 +22,13 @@ void InputDevice::ProcessMessage(UINT message, WPARAM wParam, LPARAM lParam) {
       }
       break;
 
+    // перемещение мыши
     case WM_MOUSEMOVE:
       m_mousePosition.x = GET_X_LPARAM(lParam);
       m_mousePosition.y = GET_Y_LPARAM(lParam);
       break;
 
+    // левая кнопка мыши
     case WM_LBUTTONDOWN:
       m_mouseButtons[0] = true;
       break;
@@ -32,6 +37,7 @@ void InputDevice::ProcessMessage(UINT message, WPARAM wParam, LPARAM lParam) {
       m_mouseButtons[0] = false;
       break;
 
+    // правая кнопка мыши
     case WM_RBUTTONDOWN:
       m_mouseButtons[1] = true;
       break;
@@ -40,6 +46,7 @@ void InputDevice::ProcessMessage(UINT message, WPARAM wParam, LPARAM lParam) {
       m_mouseButtons[1] = false;
       break;
 
+    // средняя кнопка мыши
     case WM_MBUTTONDOWN:
       m_mouseButtons[2] = true;
       break;
@@ -48,6 +55,7 @@ void InputDevice::ProcessMessage(UINT message, WPARAM wParam, LPARAM lParam) {
       m_mouseButtons[2] = false;
       break;
 
+    // боковые кнопки мыши
     case WM_XBUTTONDOWN:
     case WM_XBUTTONUP: {
       int button = -1;
@@ -70,6 +78,7 @@ void InputDevice::ProcessMessage(UINT message, WPARAM wParam, LPARAM lParam) {
   }
 }
 
+// проверка, нажата ли клавиша по её виртуальному коду
 bool InputDevice::IsKeyDown(int virtualKey) const {
   if (virtualKey < 0 || virtualKey >= static_cast<int>(m_keys.size())) {
     return false;
@@ -78,6 +87,7 @@ bool InputDevice::IsKeyDown(int virtualKey) const {
   return m_keys[static_cast<std::size_t>(virtualKey)];
 }
 
+// проверка, нажата ли кнопка мыши
 bool InputDevice::IsMouseButtonDown(int button) const {
   if (button < 0 || button >= static_cast<int>(m_mouseButtons.size())) {
     return false;
@@ -86,8 +96,10 @@ bool InputDevice::IsMouseButtonDown(int button) const {
   return m_mouseButtons[static_cast<std::size_t>(button)];
 }
 
+// текущая позиция курсора мыши
 POINT InputDevice::GetMousePosition() const { return m_mousePosition; }
 
+// сброс всего состояния ввода
 void InputDevice::Reset() {
   m_keys.fill(false);
   m_mouseButtons.fill(false);

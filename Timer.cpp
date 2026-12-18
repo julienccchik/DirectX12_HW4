@@ -1,6 +1,7 @@
 
 #include "Timer.h"
 
+// сброс таймера и запуск отсчёта с текущего момента
 void Timer::Reset() {
   const auto now = Clock::now();
 
@@ -11,6 +12,7 @@ void Timer::Reset() {
   m_totalTime = 0.0;
 }
 
+// подсчёт времени, прошедшего с прошлого кадра и с запуска
 void Timer::Tick() {
   const auto currentTime = Clock::now();
 
@@ -23,6 +25,8 @@ void Timer::Tick() {
   m_previousTime = currentTime;
 }
 
+// время одного кадра в секундах
 double Timer::GetDeltaTime() const { return m_deltaTime; }
 
+// общее время работы приложения в секундах
 double Timer::GetTotalTime() const { return m_totalTime; }

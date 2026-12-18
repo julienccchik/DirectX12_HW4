@@ -126,20 +126,53 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="Application.cpp" />
+    <ClCompile Include="Camera.cpp" />
+    <ClCompile Include="Cube.cpp" />
+    <ClCompile Include="D3D12Buffer.cpp" />
+    <ClCompile Include="D3D12ConstantBuffer.cpp" />
+    <ClCompile Include="D3D12DepthBuffer.cpp" />
     <ClCompile Include="D3D12Device.cpp" />
+    <ClCompile Include="D3D12PipelineState.cpp" />
+    <ClCompile Include="D3D12RootSignature.cpp" />
+    <ClCompile Include="D3D12Shader.cpp" />
     <ClCompile Include="D3D12SwapChain.cpp" />
     <ClCompile Include="InputDevice.cpp" />
     <ClCompile Include="main.cpp" />
+    <ClCompile Include="Scene.cpp" />
     <ClCompile Include="Timer.cpp" />
     <ClCompile Include="Window.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Application.h" />
+    <ClInclude Include="Camera.h" />
+    <ClInclude Include="Cube.h" />
+    <ClInclude Include="D3D12Buffer.h" />
+    <ClInclude Include="D3D12ConstantBuffer.h" />
+    <ClInclude Include="D3D12DepthBuffer.h" />
     <ClInclude Include="D3D12Device.h" />
+    <ClInclude Include="D3D12PipelineState.h" />
+    <ClInclude Include="D3D12RootSignature.h" />
+    <ClInclude Include="D3D12Shader.h" />
     <ClInclude Include="D3D12SwapChain.h" />
     <ClInclude Include="InputDevice.h" />
+    <ClInclude Include="RenderConstants.h" />
+    <ClInclude Include="Scene.h" />
     <ClInclude Include="Timer.h" />
     <ClInclude Include="Window.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <FxCompile Include="PixelShader.hlsl">
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.1</ShaderModel>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.1</ShaderModel>
+    </FxCompile>
+    <FxCompile Include="VertexShader.hlsl">
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Vertex</ShaderType>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.1</ShaderModel>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Vertex</ShaderType>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.1</ShaderModel>
+    </FxCompile>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
