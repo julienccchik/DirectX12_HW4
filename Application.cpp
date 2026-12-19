@@ -129,7 +129,7 @@ int Application::Run() {
 }
 
 // обновление логики сцены перед отрисовкой
-void Application::Update() { m_scene.Update(); }
+void Application::Update() { m_scene.Update(static_cast<float>(m_timer.GetDeltaTime())); }
 
 // отрисовка одного кадра
 void Application::Render() {

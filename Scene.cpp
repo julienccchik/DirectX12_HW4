@@ -42,17 +42,22 @@ bool Scene::Initialize(ID3D12Device* device, float width, float height) {
   m_lightingConstants.shininess = 32.0f;
 
   // считаем начальные матрицы и отправляем константы на gpu
-  Update();
+  Update(0.0f);
 
   return true;
 }
 
 // обновление матриц и загрузка констант сцены и света на gpu
-void Scene::Update() {
+void Scene::Update(float deltaTime) {
   using namespace DirectX;
 
-  // мировая матрица: куб не двигается и не вращается
-  XMMATRIX worldMatrix = XMMatrixIdentity();
+  // накапливаем угол поворота куба вокруг оси y
+  const float rotationSpeed = 1.0f;
+
+  m_rotationAngle += deltaTime * rotationSpeed;
+
+  // мировая матрица: куб постоянно вращается вокруг оси y
+  XMMATRIX worldMatrix = XMMatrixRotationY(m_rotationAngle);
 
   // берём матрицы вида и проекции у камеры
   XMMATRIX viewMatrix = m_camera.GetViewMatrix();

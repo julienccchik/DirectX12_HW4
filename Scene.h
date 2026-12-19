@@ -8,17 +8,18 @@
 #include "D3D12ConstantBuffer.h"
 #include "RenderConstants.h"
 
-// класс, который управляет параметрами сцены: камерой, матрицами преобразования
-// и освещением, а также передаёт эти данные в шейдеры через Constant Buffer
+// РєР»Р°СЃСЃ СЃС†РµРЅС‹: С…СЂР°РЅРёС‚ РєР°РјРµСЂСѓ, РєРѕРЅСЃС‚Р°РЅС‚РЅС‹Рµ Р±СѓС„РµСЂС‹ СЃ РјР°С‚СЂРёС†Р°РјРё Рё РѕСЃРІРµС‰РµРЅРёРµРј
+// Рё РїР°СЂР°РјРµС‚СЂС‹ СЃРІРµС‚Р° Рё РјР°С‚РµСЂРёР°Р»Р°, РєРѕС‚РѕСЂС‹Рµ РїРµСЂРµРґР°СЋС‚СЃСЏ РІ С€РµР№РґРµСЂС‹ Constant Buffer
 class Scene {
  public:
   Scene() = default;
 
   bool Initialize(ID3D12Device* device, float width, float height);
 
-  void Update();
+  // РѕР±РЅРѕРІР»РµРЅРёРµ СЃС†РµРЅС‹ СЃ СѓС‡С‘С‚РѕРј РІСЂРµРјРµРЅРё, РїСЂРѕС€РµРґС€РµРіРѕ СЃ РїСЂРѕС€Р»РѕРіРѕ РєР°РґСЂР°
+  void Update(float deltaTime);
 
-  // эти методы возвращают GPU-адреса двух Constant Buffer
+  // Р°РґСЂРµСЃР° РєРѕРЅСЃС‚Р°РЅС‚РЅС‹С… Р±СѓС„РµСЂРѕРІ СЃС†РµРЅС‹ Рё РѕСЃРІРµС‰РµРЅРёСЏ РґР»СЏ GPU
   D3D12_GPU_VIRTUAL_ADDRESS GetSceneCBAddress() const;
   D3D12_GPU_VIRTUAL_ADDRESS GetLightingCBAddress() const;
 
@@ -30,4 +31,7 @@ class Scene {
 
   SceneConstants m_sceneConstants = {};
   LightingConstants m_lightingConstants = {};
+
+  // С‚РµРєСѓС‰РёР№ СѓРіРѕР» РїРѕРІРѕСЂРѕС‚Р° РєСѓР±Р° РІРѕРєСЂСѓРі РѕСЃРё y
+  float m_rotationAngle = 0.0f;
 };
